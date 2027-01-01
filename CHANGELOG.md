@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.7.0 — connected prose in Russian and English
+
+Upgrade to Quillgrain 0.1.0. Keep all 26 rule identities and override scopes,
+mandatory rules, permissions and default examples. Tighten Russian guidance
+on scene interaction, precise terms, idioms, reader knowledge and factual
+conditions. Both languages address slogan fragments without flattening
+deliberate repetition, exact quotations or independent controls.
+
+Add a synthetic Russian essay pool under `examples.common`, a reproducible
+[Common + Vivid comparison](docs/comparison.md), and bilingual edit and
+preservation tasks. Enforce host matching on Codex exports and preserve the
+original 0.6.0 snapshot. See the [release review](docs/review-0.7.md) for
+what was tested. Status remains CANDIDATE.
+
 ## 0.6.0 — meaning-preserving editing and composition acceptance
 
 Refine eight existing RU instructions without changing rule IDs, scopes, kinds,

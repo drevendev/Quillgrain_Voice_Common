@@ -1,4 +1,4 @@
-# Common 0.6 editorial intent
+# Common 0.7 editorial intent
 
 Common supplies a shared editorial base. The task chooses the speaker, distance,
 genre and degree of expressiveness. A short answer can simply answer; a factual
@@ -26,15 +26,16 @@ Factual claims and personal experience come from the task and its sources.
 Fiction may invent within its brief and canon. Sample names, experiences,
 recognizable wording and plots belong only to their fictional scenarios.
 
-Four new original synthetic before/after demonstrations cover the Russian
-registers. They include their scenario facts, so editorial changes can be assessed
-without treating a sample as source evidence. The former positive RU examples remain
-RETIRED, including the 0.5 demonstrations; the labelled Russian negative example
-stays opt-in. Development edit/preserve contrasts are separate data, not retrieved
-voice examples or recorded model outputs. English editorial instructions and
-examples are retained.
+Both languages distinguish a slogan from three facts. In a caption, an opening
+or a sign-off, follow the action to the result. If one thought has been split
+into three commands, changing the punctuation alone leaves the same problem.
+An unnecessary caption can go. Separate UI labels and exact quotes have a
+different purpose and keep their form.
 
-This is a new CANDIDATE. The owner's scoped acceptance of 0.4.2 is historical and
-does not validate 0.6.0. Targeted R03 checks through Codex passed; owner acceptance remains pending.
-Compilation checks establish contracts and reproducibility,
-not better literary quality or an individual author's signature.
+The four Russian before/after examples include their scenario facts. A fifth
+optional example shows how an observation can carry an explanation. The English
+examples are unchanged. Retired scenarios stay retired. A negative demonstration
+requires explicit selection. Development contrasts stay outside retrieval.
+
+Common 0.7.0 is a CANDIDATE awaiting owner review. The scoped decision on 0.4.2
+applies only to that version.
