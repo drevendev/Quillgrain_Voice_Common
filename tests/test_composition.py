@@ -21,7 +21,7 @@ class Composition(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.pack = read_json(ROOT / 'voice.json')
-        cls.previous = read_json(ROOT / 'releases/0.5.0/voice.json')
+        cls.previous = read_json(ROOT / 'releases/0.6.0/voice.json')
 
     def build(self, **kw):
         return compile_context(ROOT, language='ru', register=kw.pop('register', 'essay'),
@@ -50,22 +50,33 @@ class Composition(unittest.TestCase):
         self.assertEqual(caught.exception.code, code)
 
     def test_pin_lock_and_historical_identities(self):
-        self.assertEqual(quillgrain.__version__, '0.1.0rc4')
+        self.assertEqual(quillgrain.__version__, '0.1.0')
+        self.assertEqual(self.pack['version'], '0.7.0')
         for version, identity in {
             '0.3.0': '0358afa6fa49bf2256d868c9653fee3e9672c6116e4b80d2310715ead2b06b0a',
             '0.4.2': 'b162511b1e0d6b637ef363dfc72692ac127b888cef6b3fbb2368c204af3ef8e5',
             '0.5.0': '300120ea193d4988f3b2b142043199b5e0e0c78555f8e03a049ae89ca80a15d6',
+            '0.6.0': 'f984f27fc9d3c6838969833f3ee600ed9cc465dec6f69c19973ba4530044654c',
         }.items():
             folder = ROOT / 'releases' / version
             p, lock = read_json(folder / 'voice.json'), read_json(folder / 'quillgrain.lock.json')
             self.assertEqual(p['version'], version)
             self.assertEqual(lock['packs'], [reference(p)])
             self.assertEqual(digest(p), identity)
-            for language, register in itertools.product(('ru', 'en'), REGISTERS):
-                with self.subTest(version=version, language=language, register=register):
-                    ctx, _ = compile_context(folder, language=language, register=register, public=True)
-                    verify_context(ctx)
-        self.assertEqual(read_json(ROOT / 'quillgrain.lock.json')['packs'], [reference(self.pack)])
+            # Keep the original rc4 lock immutable. Rebuild only with an explicit
+            # compatibility lock, so the engine still checks the exact pack digest.
+            self.expect_error('STALE_LOCK', lambda: compile_context(folder, public=True))
+            with tempfile.TemporaryDirectory() as tmp:
+                compat = Path(tmp) / 'compat.json'
+                write_json(compat, dict(lock, engine_version=quillgrain.__version__))
+                for language, register in itertools.product(('ru', 'en'), REGISTERS):
+                    with self.subTest(version=version, language=language, register=register):
+                        ctx, compiled = compile_context(folder, lock=compat, language=language,
+                                                        register=register, public=True)
+                        self.assertEqual(compiled, read_json(compat))
+                        verify_context(ctx)
+        self.assertEqual(read_json(ROOT / 'quillgrain.lock.json'),
+                         dict(engine_version=quillgrain.__version__, packs=[reference(self.pack)]))
 
     def test_all_eight_modes_select_only_current_default(self):
         for language, register in itertools.product(('ru', 'en'), REGISTERS):
@@ -86,8 +97,34 @@ class Composition(unittest.TestCase):
             self.assertEqual(ctx['rules_applied'], full['rules_applied'])
             retired = {e['id'] for e in self.pack['examples'] if e['status'] == 'RETIRED'}
             self.assertFalse(retired & {e['id'] for e in full['examples_selected']})
-        ctx, _ = self.build(tags=['delivery.vivid', 'examples.common'])
+        ctx, _ = self.build(tags=['delivery.vivid'])
         self.assertEqual([e['id'] for e in ctx['examples_selected']], ['common.ru.essay.v6'])
+
+    def test_explicit_essay_pool_separate_from_vivid_and_default(self):
+        opts = dict(target='codex', model_host='codex')
+        base, lock = self.build(**opts)
+        alt = 'common.ru.essay.dial.v7'
+        self.assertIn(dict(id=alt, reason='explicit_tags'), base['examples_omitted'])
+        both, _ = self.build(tags=['examples.common'], **opts)
+        self.assertEqual({e['id'] for e in both['examples_selected']}, {'common.ru.essay.v6', alt})
+        self.assertEqual(self.ids(both), self.ids(base))
+        pool = dict(tags=['examples.common', 'delivery.vivid'], example_pool='examples.common')
+        vivid, vivid_lock = self.build(**pool, **opts)
+        self.assertEqual(lock, vivid_lock)
+        self.assertEqual(self.ids(vivid) - self.ids(base), {'common.ru.vivid'})
+        self.assertEqual([e['id'] for e in vivid['examples_selected']], [alt])
+        self.assertIn('EXAMPLE DATA (before_after;', vivid['prompt_payload'])
+        self.assertIn('BEFORE:\n', vivid['prompt_payload'])
+        self.assertIn('AFTER:\n', vivid['prompt_payload'])
+        self.assertEqual(base['build_id'], '614430606df03ee2c7ce168f6935e1e08349ecc39f99003343c6273ab95c95b5')
+        self.assertEqual(vivid['build_id'], 'd3aef01eca7884b68a2ea933efc7a954bc20472f2f9c51d2f0546d50314a8b28')
+        for language, register in itertools.product(('ru','en'), REGISTERS):
+            ctx, _ = compile_context(ROOT, language=language, register=register, public=True, **pool)
+            expected = [alt] if (language,register) == ('ru','essay') else []
+            self.assertEqual([e['id'] for e in ctx['examples_selected']], expected)
+        rules, _ = self.build(examples_mode='none', **opts, **pool)
+        self.assertFalse(rules['examples_selected'])
+        self.assertEqual(self.ids(rules), self.ids(vivid))
 
     def test_optional_layers_are_independent(self):
         base, _ = self.build()
@@ -225,6 +262,8 @@ class Composition(unittest.TestCase):
                       'ae9b2540a5a00d670e1564da8ee1e132d6a2b32c30b134cd64191e20ef445a58'),
             '0.5.0': ('7ac9111b051c215b362ec6c3d70a8e4d5f708863017582620995c810e3b510b3',
                       '3e0c1ea40fdaff16d242024d072f141a1e68cf169383a388c2c05ab38da647e4'),
+            '0.6.0': ('62279b90dff8835d8f1bdd6a2d0fc3385270a6e6643123433bcac94e8eaab7fd',
+                      '1a0ce9ee5d071a4de12d6953c1d318cdbadb8e7200dbc22530345aa3f14eeeda'),
         }
         for version, hashes in fingerprints.items():
             for name, expected in zip(('voice.json','quillgrain.lock.json'),hashes):
@@ -234,7 +273,8 @@ class Composition(unittest.TestCase):
     def test_deterministic_context_lock_and_export(self):
         for target in ('chatgpt','codex','patchpitch','patchpitch-legacy'):
             with self.subTest(target=target), tempfile.TemporaryDirectory() as tmp:
-                opts = dict(target=target, language='en' if target == 'patchpitch-legacy' else 'ru', register='essay', public=True)
+                opts = dict(target=target, model_host='codex' if target == 'codex' else 'chatgpt',
+                            language='en' if target == 'patchpitch-legacy' else 'ru', register='essay', public=True)
                 first, lock = compile_context(ROOT, **opts)
                 second, second_lock = compile_context(ROOT, **opts)
                 self.assertEqual(canonical(first), canonical(second))
@@ -246,21 +286,38 @@ class Composition(unittest.TestCase):
                 self.assertEqual(a,b)
                 verify_context(read_json(Path(tmp)/'one/context.json'))
 
-    def test_english_and_override_contracts_are_retained(self):
+    def test_codex_export_rejects_mismatched_host(self):
+        ctx, lock = self.build(target='codex', model_host='chatgpt')
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / 'invalid'
+            self.expect_error('CONTEXT_HOST_MISMATCH', lambda: export(ctx, lock, dest))
+            self.assertFalse(dest.exists())
+
+    def test_scope_and_override_contracts_are_retained(self):
         old_rules = {r['id']:r for r in self.previous['rules']}
         self.assertEqual(set(old_rules), {r['id'] for r in self.pack['rules']})
         for rule in self.pack['rules']:
             old = old_rules[rule['id']]
             for field in ('scope','kind','required','priority','enforcement'):
                 self.assertEqual(rule.get(field), old.get(field), (rule['id'],field))
-            if 'en' in rule['scope'].get('languages', []):
-                self.assertEqual(rule['instruction'], old['instruction'])
-        self.assertEqual([e for e in self.pack['examples'] if e['language']=='en'],
-                         [e for e in self.previous['examples'] if e['language']=='en'])
-        for register in REGISTERS:
-            before, _ = compile_context(ROOT/'releases/0.5.0', language='en', register=register, public=True)
-            after, _ = compile_context(ROOT, language='en', register=register, public=True)
-            self.assertEqual(before['prompt_payload'], after['prompt_payload'])
+            if rule.get('required') or ('en' in rule['scope']['languages'] and rule['id'] != 'common.range'):
+                self.assertEqual(rule, old)
+        self.assertEqual(self.pack['examples'][:-1], self.previous['examples'])
+        self.assertEqual(self.pack['permissions'], self.previous['permissions'])
+
+    def test_rhythm_preference_survives_without_examples_in_both_languages(self):
+        for language, register in itertools.product(('ru','en'), REGISTERS):
+            with self.subTest(language=language, register=register):
+                ctx, _ = compile_context(ROOT, language=language, register=register,
+                                          public=True, examples_mode='none')
+                expected = 'common.range' if language == 'en' else 'common.ru.rhythm'
+                rule, = [r for r in ctx['rules_applied'] if r['id'] in ('common.ru.rhythm','common.range')]
+                self.assertEqual(rule['id'], expected)
+                self.assertEqual(rule['kind'], 'preference')
+                self.assertFalse(rule.get('required'))
+                self.assertEqual(rule['enforcement'], 'human_review')
+                self.assertIn(rule['instruction'], ctx['prompt_payload'])
+                self.assertFalse(ctx['examples_selected'])
 
     def test_provenance_and_example_mirrors_agree(self):
         journal = [json.loads(line) for line in (ROOT/'provenance/examples.jsonl').read_text(encoding='utf-8').splitlines()]
@@ -275,6 +332,11 @@ class Composition(unittest.TestCase):
                 mirror = (ROOT/f"examples/ru/{e['register']}-v6.md").read_text(encoding='utf-8')
                 self.assertIn(e['before'],mirror)
                 self.assertIn(e['text'],mirror)
+                self.assertTrue(entry['scenario_is_fictional'])
+            if e['id'] == 'common.ru.essay.dial.v7':
+                mirror = (ROOT / 'examples/ru/essay-dial-v7.md').read_text(encoding='utf-8')
+                self.assertIn(e['before'], mirror)
+                self.assertIn(e['text'], mirror)
                 self.assertTrue(entry['scenario_is_fictional'])
         self.assertFalse(self.pack.get('corpus_dependencies'))
         self.assertFalse(self.pack.get('example_refs'))
@@ -294,6 +356,22 @@ class Composition(unittest.TestCase):
             self.assertTrue(all(c['register'] in REGISTERS for c in cases))
         reader = [c for c in data['cases'] if c['family']=='reader']
         self.assertEqual(len({c['fact_packet'] for c in reader}),1)
+
+    def test_bilingual_cases_pair_changes_with_preservation_controls(self):
+        data = read_json(ROOT / 'tests/fixtures/contrasts-0.7.json')
+        self.assertEqual(data['authorship'], 'synthetic_ai_prepared')
+        self.assertEqual(data['version'], self.pack['version'])
+        cases = data['cases']
+        self.assertEqual(len({c['id'] for c in cases}), len(cases))
+        for case in cases:
+            self.assertTrue(case['expect'] and case['brief'])
+            self.assertNotIn(case['brief'], [e['text'] for e in self.pack['examples']])
+        for language, register in itertools.product(('ru','en'), set(REGISTERS) - {'fiction_narration'}):
+            actions = {c['action'] for c in cases if (c['language'],c['register']) == (language,register)}
+            self.assertIn('preserve', actions)
+            self.assertTrue(actions & {'edit','translate','generate'})
+        self.assertEqual({c['action'] for c in cases if c['register']=='fiction_narration'}, {'edit','preserve'})
+        self.assertEqual({c['id'] for c in cases if c['action']=='compare'}, {'turnstile','museum'})
 
 
 if __name__ == '__main__':

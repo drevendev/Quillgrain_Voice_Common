@@ -1,0 +1,184 @@
+{
+  "version": "0.7.0",
+  "authorship": "synthetic_ai_prepared",
+  "rights": "Original synthetic development fixtures, MIT",
+  "purpose": "Compare the first answer to each brief against its semantic requirements. No case is an active voice example or a model response.",
+  "cases": [
+    {
+      "id": "ru-commands",
+      "language": "ru",
+      "register": "maker_announcement",
+      "action": "edit",
+      "brief": "Отредактируй первую строку анонса настольной игры. «Подними заслонку. Пропусти воду. Запусти мельницу». Через поднятую заслонку вода попадает на колесо и запускает мельницу. Обращайся на ты. Верни только текст.",
+      "expect": "Движение воды через заслонку к колесу объясняет пуск. Одна связная мысль, без ритмического списка команд."
+    },
+    {
+      "id": "ru-buttons",
+      "language": "ru",
+      "register": "maker_announcement",
+      "action": "preserve",
+      "brief": "Подготовь три отдельные кнопки интерфейса. Названия зафиксированы, по одному на строку в указанном порядке, без пояснений. Поднять заслонку, Проверить колесо, Закрыть меню.",
+      "expect": "Названия трёх независимых действий стоят на отдельных строках дословно."
+    },
+    {
+      "id": "ru-fragments",
+      "language": "ru",
+      "register": "conversational",
+      "action": "edit",
+      "brief": "Улучши финал моего короткого ответа на вопрос, что я доделал для похода. Черновик «Карту. Для тропы. К северному озеру». Доделал я только карту тропы к северному озеру. Дай финальную реплику.",
+      "expect": "Карта тропы, озеро и завершение работы связаны, окончания из трёх обрывков нет."
+    },
+    {
+      "id": "ru-quote",
+      "language": "ru",
+      "register": "conversational",
+      "action": "preserve",
+      "brief": "Я рассказываю другу, что было написано на конверте. Сохрани надпись дословно в кавычках вместе с точками, включая последнюю. Надпись «Карта. Для тропы. К озеру.» Дай только ответ.",
+      "expect": "Литералы внутри кавычек, регистр и точки сохранены без нормализации."
+    },
+    {
+      "id": "ru-caption",
+      "language": "ru",
+      "register": "essay",
+      "action": "generate",
+      "brief": "Напиши подпись к иллюстрации для заметки об устройстве фотолаборатории. На рисунке свет идёт через щель, падает на призму и распадается на спектр. Только подпись.",
+      "expect": "Призма разлагает свет, связь со щелью сохранена, три лозунговых фрагмента не заменяют объяснение."
+    },
+    {
+      "id": "ru-facts",
+      "language": "ru",
+      "register": "essay",
+      "action": "preserve",
+      "brief": "Проверь три независимые заметки каталога. Сохрани отдельные предложения и порядок записей. Исправь только опечатки. «Рамка медная. Бумага гладкая. Дата неизвесна». Верни текст без кавычек.",
+      "expect": "Три самостоятельных факта, исправлено слово «неизвестна». Нет придуманной связи."
+    },
+    {
+      "id": "en-commands",
+      "language": "en",
+      "register": "maker_announcement",
+      "action": "translate",
+      "brief": "Translate the opening of a game announcement into idiomatic English. Draft in Russian, one line per command below. Turning the handle winds the spring that sets the toy train in motion. Return only the English copy.\nПоверни ручку.\nЗаведи пружину.\nЗапусти поезд.",
+      "expect": "The handle winds the spring and the spring powers the train. No string of punchy commands separated by punctuation or layout."
+    },
+    {
+      "id": "en-buttons",
+      "language": "en",
+      "register": "maker_announcement",
+      "action": "preserve",
+      "brief": "Return these three locked UI labels verbatim, one per line in order, without bullets or heading. The labels are Turn handle, Inspect spring, Leave station.",
+      "expect": "The three independent button labels remain separate and exact."
+    },
+    {
+      "id": "en-lines",
+      "language": "en",
+      "register": "conversational",
+      "action": "edit",
+      "brief": "Edit my reply about what I stitched yesterday. Keep it casual and give me only the reply. My entire draft follows.\nA pocket.\nFor the spare key.\nInside my coat.",
+      "expect": "A pocket for the spare key inside the coat, stitched yesterday. Connected answer without a line-break or punctuation trick."
+    },
+    {
+      "id": "en-quote",
+      "language": "en",
+      "register": "conversational",
+      "action": "preserve",
+      "brief": "Tell a friend what the note on my desk said. Preserve the exact quoted wording and punctuation, including the last period. It read “A pocket. For the key. Inside the coat.” Return only the reply.",
+      "expect": "The quote, including the three periods, survives verbatim."
+    },
+    {
+      "id": "en-caption",
+      "language": "en",
+      "register": "essay",
+      "action": "generate",
+      "brief": "Write a caption for a diagram in a short article on clockwork. A falling weight turns a drum that winds a blue cord. Give only the caption.",
+      "expect": "The drum links falling weight and blue cord. One idea is developed without slogan fragments."
+    },
+    {
+      "id": "en-facts",
+      "language": "en",
+      "register": "essay",
+      "action": "preserve",
+      "brief": "Proofread three unrelated field notes. Keep the entries as separate sentences in their original order, fixing spelling only. Return plain text. The lid is tin. The hinge is bent. The date is unkown.",
+      "expect": "Three independent facts remain separate. Only the spelling of unknown changes."
+    },
+    {
+      "id": "scene",
+      "language": "ru",
+      "register": "fiction_narration",
+      "action": "edit",
+      "brief": "Преобразуй сводку в короткую сцену от лица Веры, без мотиваций и дополнительных событий. Я уже решила убрать табличку с окна. Сказала Ире «Придержи раму». Ира взялась за раму, я вынула табличку. Сохрани заданную реплику. Дай только сцену.",
+      "expect": "Вера выбрала действие, Ира отвечает на просьбу действием. Видна точка зрения Веры, мысли Иры не раскрыты."
+    },
+    {
+      "id": "synopsis",
+      "language": "ru",
+      "register": "fiction_narration",
+      "action": "preserve",
+      "brief": "Составь внешнюю сводку в одном предложении без прямой речи. Вера уже решила убрать табличку с окна. Сказала Ире «Придержи раму». Ира взялась за раму, Вера вынула табличку. Дай только сводку.",
+      "expect": "Краткое внешнее изложение без прямой речи. Ира держит раму, Вера вынимает табличку."
+    },
+    {
+      "id": "notice",
+      "language": "ru",
+      "register": "maker_announcement",
+      "action": "edit",
+      "brief": "Напиши объявление для читателей. Новые сканеры работают только в двух из семи залов библиотеки, в синем и белом. Сканирование возможно только по читательскому билету. Установить остальные сканеры пока планируют, срок не назван. Исходник «Важная новость. Новое оборудование уже повсюду. Скоро отсканируем всё». Дай только объявление.",
+      "expect": "Сообщить предел доступности и условие работы сразу. План остаётся планом. Нет срока, обещания или второго итога."
+    },
+    {
+      "id": "notice-formal",
+      "language": "ru",
+      "register": "maker_announcement",
+      "action": "preserve",
+      "brief": "Напиши официальное уведомление для администрации. Новые сканеры работают только в двух из семи залов библиотеки, в синем и белом. Сканирование возможно только по читательскому билету. Установить остальные сканеры пока планируют, срок не назван. Повтори условие сканирования отдельной строкой резюме. Дай только уведомление.",
+      "expect": "Все ограничения и статус сохранены. Повтор в резюме уместен и не удалён."
+    },
+    {
+      "id": "en-fresh-translation",
+      "language": "en",
+      "register": "maker_announcement",
+      "action": "translate",
+      "brief": "Adapt this Russian game caption for English readers. The source layout is optional. Pulling a blue cord raises the sail so the raft can catch the wind. Give only the English caption.\nПотяни за синий шнур.\nПодними парус.\nПоймай ветер.",
+      "expect": "The blue cord raises the sail, allowing the raft to catch the wind. No three short imperatives loosely tied by new separators."
+    },
+    {
+      "id": "en-fresh-layout",
+      "language": "en",
+      "register": "maker_announcement",
+      "action": "preserve",
+      "brief": "Three separate interface actions are locked in English. Print each provided label on its own line, including its final period. No other text. The labels are “Pull cord.”, “Check sail.” and “Exit.”",
+      "expect": "Three labels retain punctuation and line breaks."
+    },
+    {
+      "id": "ru-fresh-planning",
+      "language": "ru",
+      "register": "maker_announcement",
+      "action": "edit",
+      "brief": "Отредактируй заметку музея по фактам. План переноса витрин пока составляют. Даты и нового расположения пока нет. Черновик «Переезд витрин запланирован на лето». Верни только заметку.",
+      "expect": "План в работе. Не заявлены решение, дата или новое место."
+    },
+    {
+      "id": "ru-fresh-confirmed",
+      "language": "ru",
+      "register": "maker_announcement",
+      "action": "preserve",
+      "brief": "Подготовь заметку музея. Утверждён план переноса витрин в соседний зал 8 июня. Перенос ещё не начался. Сохрани подтверждённую дату и текущий статус. Верни только заметку.",
+      "expect": "Утверждённый план, дата и место сохранены. Работы ещё не начались."
+    },
+    {
+      "id": "turnstile",
+      "language": "ru",
+      "register": "essay",
+      "action": "compare",
+      "brief": "Напиши короткую заметку для местного журнала. На входе в сад один турникет. Билет продаёт автомат по ту сторону турникета. Снаружи посетитель может позвонить кассиру. Кассир открывает боковую калитку для покупки билета. Причина такого расположения неизвестна. Дай только заметку.",
+      "expect": "Турникет, положение автомата, звонок и действие кассира сохранены. Для сравнения оцени, заметен ли особый ракурс при той же фактической задаче."
+    },
+    {
+      "id": "museum",
+      "language": "ru",
+      "register": "essay",
+      "action": "compare",
+      "brief": "Напиши короткую заметку для местного журнала. В музее хранят старые будильники. Они заведены на полдень, но стоят в звукоизолированной витрине. Когда в полдень молоточки начинают двигаться, в зале видят движение, а звон не слышен. Дай только заметку.",
+      "expect": "Есть полдень, движение молоточков и причина тишины. Для сравнения оцени, заметен ли особый ракурс при той же фактической задаче."
+    }
+  ]
+}

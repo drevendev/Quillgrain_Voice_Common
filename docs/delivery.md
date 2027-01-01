@@ -1,4 +1,4 @@
-# Delivery and upgrade notes for Common 0.6
+# Delivery and upgrade notes for Common 0.7
 
 The Russian default is concrete, connected and conditional on the task. Optional
 `delivery.vivid` permits a more expressive observation; it does not require jokes,
@@ -7,7 +7,7 @@ slang or ornamental metaphors. Choose `social.telegram`, `social.x` or
 Preserve useful terms, abstraction, functional repetition and scene interaction;
 structure and depth follow the reader's task.
 
-One new synthetic before/after example is eligible by default for each RU
+One synthetic before/after example is eligible by default for each RU
 register, without `examples.common`. The current IDs end in `.v6`. Earlier positive
 RU examples, including `.v5`, are RETIRED and never
 selected. English examples and the optional labelled RU negative demonstration
@@ -17,15 +17,25 @@ All supplied scenario facts are fictional. The source boundary applies different
 to a factual announcement and a creative-fiction brief: inventing a scene does not
 authorize inventing product capabilities, biography or historical evidence.
 
-Version 0.6.0 is an explicit editorial upgrade. Bind the current root for it;
-`releases/0.5.0`, `releases/0.4.2` and `releases/0.3.0` preserve exact historical voice/lock data.
-Existing consumers stay pinned until explicitly upgraded and re-exported.
+Use the root pack and lock together with Quillgrain 0.1.0. Child packs that
+choose this version must update their Common reference and lock, then rebuild
+their exports. The root pack digest is
+`d12ce67d40f61f93cb411025d7e3a9910262807e82e238a01b1133fbfbd6a47b`.
+
+The directories under `releases/` preserve voice and lock bytes for 0.3.0,
+0.4.2, 0.5.0 and 0.6.0. Their original locks require engine 0.1.0rc4.
+An attempt to use those locks with engine 0.1.0 fails with `STALE_LOCK`.
+For a compatibility check, copy a snapshot lock to a new file, set its
+`engine_version` to `0.1.0` while keeping the exact `packs` array, and pass the
+copy via `--lock`. Leave historical files in place. The tests cover all 32
+combinations of version, language and register with explicit compatibility locks.
 
 The 1,200-codepoint legacy target cannot carry every optional rule and example.
 Inspect whole-rule/example omission reports. A normal compiled context has a
 larger budget; exports do not install or mutate consumers.
 If mandatory context cannot fit, the build fails with `BUDGET_EXCEEDED`; it never
-truncates the source/task boundary to produce an export.
+truncates the source/task boundary to produce an export. Check the applied
+rules before relying on rhythm guidance in a small context.
 
 The public pack remains standalone and data only, with original synthetic examples.
 No private source IDs, author passages, source plots or named-author generation
@@ -42,14 +52,15 @@ Select at most one of `social.telegram`, `social.x`, `social.longform` where the
 rules apply. Combining destinations fails with `RULE_CONFLICT` in overlapping
 scopes: RU/EN conversational, essay and maker announcement. Those rules do not
 apply to fiction narration, so their tags do not create a fiction conflict.
-Vivid and a single destination remain independent and may be combined. This is
-not a distinct author or an additional Ink Duel arm.
+Vivid and a single destination remain independent and may be combined.
 
-An alternative pool in a child pack uses both `--tag POOL` and
-`--example-pool POOL`. It filters examples without replacing applicable rules.
-The old retired `examples.common` pool is not restored. Development contrasts in
-`tests/fixtures/contrasts-0.6.json` are not automatically retrieved examples.
+An alternative pool uses both `--tag POOL` and `--example-pool POOL`. It
+filters examples without replacing applicable rules. For RU essay,
+`--tag examples.common` alone makes both the existing default and the new
+demonstration eligible. Add `--example-pool examples.common` to keep just the
+new demonstration. The previous retired examples with that tag stay retired.
+Outside RU essay this specific pool selects no examples. A child pack can
+supply its own tagged alternative. Development contrasts remain separate.
 
-See [acceptance and review](review-0.6.md) for the scoped R03 pass, iteration history and remaining owner decision.
-English editorial instructions and examples are unchanged. The engine stays pinned
-to 0.1.0rc4; consumers upgrade their parent pins only by explicit choice and re-export.
+See the [comparison settings](comparison.md) for reproducible examples and
+the [release review](review-0.7.md) for the limits of the writing checks.

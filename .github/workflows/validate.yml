@@ -10,7 +10,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: drevendev/Quillgrain
-          ref: fd15cc3f13ebfc86d5634e3d03e408886f3334a7
+          ref: 740839f701badaa0c842b393749d646f57230d3f # v0.1.0
           path: .engine
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
@@ -28,5 +28,6 @@ jobs:
             done
           done
       - run: qg pack build --pack . --language en --register maker_announcement --target patchpitch-legacy --public --out out/legacy
-      - run: qg pack build --pack . --language ru --register essay --tag delivery.vivid --tag examples.common --tag social.telegram --public --out out/vivid
+      - run: qg pack build --pack . --language ru --register essay --target codex --host codex --skill-name common-essay --public --out out/plain
+      - run: qg pack build --pack . --language ru --register essay --target codex --host codex --skill-name common-vivid --tag delivery.vivid --tag examples.common --example-pool examples.common --public --out out/vivid
       - run: qg pack build --pack . --language en --register maker_announcement --tag social.x --target patchpitch-legacy --public --out out/social-legacy
